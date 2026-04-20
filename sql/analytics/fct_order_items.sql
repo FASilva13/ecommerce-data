@@ -11,6 +11,9 @@ select
   oi.shipped_at,
   oi.delivered_at,
 
+  --status
+  o.status,
+
   -- produto
   p.name as product_name,
   p.category,
@@ -28,6 +31,7 @@ select
   -- derivadas
   timestamp_diff(oi.delivered_at, oi.created_at, day) as delivery_days
 
-from `bigquery-public-data.thelook_ecommerce.order_items` oi
+from `portfolio-data-platform.raw.orders` o
+left join `bigquery-public-data.thelook_ecommerce.order_items` oi on (o.order_id = oi.id)
 left join `bigquery-public-data.thelook_ecommerce.products` p on (oi.product_id = p.id)
 left join `bigquery-public-data.thelook_ecommerce.users` u on (oi.user_id = u.id)
