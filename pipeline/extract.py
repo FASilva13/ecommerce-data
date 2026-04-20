@@ -17,22 +17,27 @@ def get_last_date():
 
 
 def extract_data(last_date):
+    """
+    Busca novos registros com uma janela de segurança de 3 dias
+    para garantir que IDs deletados ou atrasados sejam capturados.
+    """
+    # Se não houver data (primeira carga), traz tudo.
+    # Se houver, retrocede 3 dias para cobrir "buracos".
     if last_date:
-        # A lógica do NOT IN garante que não pegamos o que já foi inserido no mesmo segundo
-        where_clause = f"""
-        WHERE created_at >= TIMESTAMP('{last_date}') 
+        lookback_clause = f"""
+        WHERE created_at >= TIMESTAMP_SUB(TIMESTAMP('{last_date}'), INTERVAL 3 DAY)
         AND order_id NOT IN (
             SELECT order_id 
-            FROM `{PROJECT_ID}.{DATASET}.{TABLE}` 
-            WHERE created_at >= TIMESTAMP('{last_date}')
+            FROM `{PROJECT_ID}.{DATASET}.{TABLE}`
+            WHERE created_at >= TIMESTAMP_SUB(TIMESTAMP('{last_date}'), INTERVAL 3 DAY)
         )
         """
     else:
-        where_clause = ""
+        lookback_clause = ""
 
     query = f"""
     SELECT * FROM `{SOURCE_TABLE}`
-    {where_clause}
+    {lookback_clause}
     """
 
     return client.query(query).to_dataframe()
