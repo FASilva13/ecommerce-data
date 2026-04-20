@@ -42,7 +42,7 @@ O pipeline foi desenhado para mover dados de um dataset público para um ambient
 
 O resultado final do pipeline é consolidado na tabela **`fct_order_items`**, que serve como fonte de dados para o dashboard interativo no **Looker Studio**.
 
-🔗 **[CLIQUE AQUI PARA ACESSAR O DASHBOARD INTERATIVO](https://datastudio.google.com/u/0/reporting/2ca31b0c-8bec-4407-8831-50f9711a8588/page/6zXD/edit)**
+🔗 **[CLIQUE AQUI PARA ACESSAR O DASHBOARD INTERATIVO](https://datastudio.google.com/s/kXeSp-_jTeA)**
 
 ### 📸 Screenshot do Projeto
 ![Dashboard Preview](./screenshot-dashboard.png) 
