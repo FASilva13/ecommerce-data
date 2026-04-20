@@ -8,5 +8,3 @@ def run_sql_file(file_path):
 
     job = client.query(query)
     job.result()
-
-    print(f"Executado: {file_path}")
