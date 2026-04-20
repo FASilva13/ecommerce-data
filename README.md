@@ -10,7 +10,7 @@ O pipeline foi desenhado para mover dados de um dataset público para um ambient
 2.  **Ingestão:** Carga dos dados brutos para um projeto/dataset próprio no Google Cloud Platform (GCP).
 3.  **Transformação:** * Limpeza e padronização via Python.
     * Modelagem de tabelas fato (Analytics) via SQL diretamente no BigQuery.
-4.  **Carga:** Disponibilização dos dados para ferramentas de BI ou Data Science.
+4.  **Visualização:** Entrega final através de um dashboard interativo no **Looker Studio**.
 
 ## 🛠️ Tecnologias Utilizadas
 
@@ -35,4 +35,20 @@ O pipeline foi desenhado para mover dados de um dataset público para um ambient
 │   └── analytics/
 │       └── fct_order_items.sql # Lógica de negócio da tabela fato
 ├── main.py                  # Ponto de entrada que executa o pipeline completo
-└── README.md
+└── README.md 
+```
+
+## 📊 Entrega Analítica & Dashboard
+
+O resultado final do pipeline é consolidado na tabela **`fct_order_items`**, que serve como fonte de dados para o dashboard interativo no **Looker Studio**.
+
+🔗 **[CLIQUE AQUI PARA ACESSAR O DASHBOARD INTERATIVO](https://datastudio.google.com/u/0/reporting/2ca31b0c-8bec-4407-8831-50f9711a8588/page/6zXD/edit)**
+
+### 📸 Screenshot do Projeto
+![Dashboard Preview](./screenshot-dashboard.png) 
+
+**Principais métricas visualizadas:**
+* Volume de vendas e Ticket Médio por período.
+* Status de entrega (Entregue, Cancelado, Processando).
+* Performance por categoria de produto.
+* Análise de tendências e comportamento de compra.
