@@ -1,5 +1,1 @@
-pandas
-pandas-gbq
-google-cloud-bigquery
-google-cloud-bigquery-storage
-pyarrow
+google-cloud-bigquery==3.40.0

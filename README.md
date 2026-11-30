@@ -1,54 +1,64 @@
-# 🛒 E-commerce Data Pipeline (BigQuery)
+# E-commerce Data Pipeline
 
-Este projeto estabelece um pipeline de dados (ETL) robusto para processar informações de e-commerce, utilizando dados públicos e infraestrutura em nuvem. O foco principal é a extração de dados do **Google BigQuery**, transformação via **Python** e a criação de camadas analíticas em **SQL**.
+Projeto de portfólio de Data Engineering e Analytics Engineering. Processa
+dados públicos do TheLook no BigQuery e disponibiliza uma fato de itens para
+consumo analítico. A Etapa 1 da evolução 2.0 cobre Reliability & Quality.
 
-## 🚀 Visão Geral do Fluxo
+## Fluxo e documentação
 
-O pipeline foi desenhado para mover dados de um dataset público para um ambiente privado de Data Warehouse, permitindo total controle sobre as transformações e modelagem:
+Python prepara os parâmetros, lê o watermark e executa a carga de pedidos no
+BigQuery. O SQL parte dos itens, cruza os pedidos carregados e enriquece os
+resultados com produtos e usuários. A chave do candidato é verificada antes da
+publicação da tabela analítica.
 
-1.  **Extração:** Coleta de dados da tabela pública `bigquery-public-data.thelook_ecommerce.orders`.
-2.  **Ingestão:** Carga dos dados brutos para um projeto/dataset próprio no Google Cloud Platform (GCP).
-3.  **Transformação:** * Limpeza e padronização via Python.
-    * Modelagem de tabelas fato (Analytics) via SQL diretamente no BigQuery.
-4.  **Visualização:** Entrega final através de um dashboard interativo no **Looker Studio**.
+- [Arquitetura original, arquitetura atual e correções](docs/architecture.md)
+- [Grão, métricas e premissas](docs/metrics.md)
+- [Roadmap da versão 2.0](docs/roadmap.md)
 
-## 🛠️ Tecnologias Utilizadas
+## Verificação local
 
-* **Linguagem:** Python 3.x
-* **Data Warehouse:** Google BigQuery (GCP)
-* **Bibliotecas Principais:** * `google-cloud-bigquery`: Integração com a API do GCP.
-    * `pandas`: Manipulação e limpeza de dados.
-    * `python-dotenv`: Gerenciamento de variáveis de ambiente.
-* **SQL:** Dialeto Standard SQL do BigQuery para transformações analíticas.
+Use Python 3.12.x em um ambiente virtual. No Windows, o ambiente criado com
+`py -3.12 -m venv .venv` pode ser ativado com `.venv\Scripts\Activate.ps1`.
 
-## 📂 Estrutura do Repositório
-
-```text
-├── config/
-│   └── settings.py          # Configurações de autenticação e variáveis do GCP
-├── pipeline/
-│   ├── extract.py           # Script de extração (Public -> Local/Staging)
-│   ├── transform.py         # Tratamento de dados com Python
-│   ├── load.py              # Carga dos dados processados no destino
-│   └── run_sql.py           # Orquestrador de scripts SQL no BigQuery
-├── sql/
-│   └── analytics/
-│       └── fct_order_items.sql # Lógica de negócio da tabela fato
-├── main.py                  # Ponto de entrada que executa o pipeline completo
-└── README.md 
+```sh
+python3.12 -m venv .venv
+# Ative o ambiente virtual para o seu shell.
+python -m pip install -r requirements-dev.txt -c constraints.txt
+python -m ruff check .
+python -m pytest
 ```
 
-## 📊 Entrega Analítica & Dashboard
+Os testes usam SQLite e clientes simulados. CI executa o mesmo lint e a mesma
+suíte sem credenciais de nuvem. Consulte as diferenças do SQLite na
+[documentação de arquitetura](docs/architecture.md).
 
-O resultado final do pipeline é consolidado na tabela **`fct_order_items`**, que serve como fonte de dados para o dashboard interativo no **Looker Studio**.
+A série Python 3.12 também é a base avaliada para a futura adoção do dbt.
+O pin de Protobuf 6 mantém compatibilidade com as dependências do adaptador
+BigQuery avaliadas nesta etapa. dbt ainda fica fora das dependências do projeto.
 
-🔗 **[CLIQUE AQUI PARA ACESSAR O DASHBOARD INTERATIVO](https://datastudio.google.com/s/kXeSp-_jTeA)**
+## Configuração para integração autorizada
 
-### 📸 Screenshot do Projeto
-![Dashboard Preview](./screenshot-dashboard.png) 
+Use as variáveis de ambiente listadas em [`.env.example`](.env.example). O
+processo lê o ambiente do sistema. Exporte os valores no shell antes de rodar
+`python main.py`. `BQ_PROJECT` é o projeto de execução e de destino.
+`BQ_RAW_DATASET` e `BQ_ANALYTICS_DATASET` devem existir na localização definida
+em `BQ_LOCATION`. O TheLook público usa `BQ_SOURCE_PROJECT=bigquery-public-data`
+e `BQ_SOURCE_DATASET=thelook_ecommerce`, que também são os padrões se as duas
+variáveis estiverem ausentes. Confirme a compatibilidade de localização.
 
-**Principais métricas visualizadas:**
-* Volume de vendas e Ticket Médio por período.
-* Status de entrega (Entregue, Cancelado, Processando).
-* Performance por categoria de produto.
-* Análise de tendências e comportamento de compra.
+Em ambiente pessoal aprovado, use Application Default Credentials e uma
+identidade com permissão para criar jobs, ler a origem e escrever nos datasets
+de destino. Instale apenas o runtime com
+`python -m pip install -r requirements.txt -c constraints.txt` quando lint e
+testes estiverem fora do escopo da execução. A CLI emite logs JSON por etapa
+e retorna código 1 em caso de falha. A etapa de integração com BigQuery está
+pendente. A primeira carga pode consultar todo o histórico.
+
+## Dashboard original
+
+O [dashboard interativo original](https://datastudio.google.com/s/kXeSp-_jTeA)
+apresenta vendas, ticket, volume de pedidos, status e recortes por categoria e
+país. A captura registra a entrega original. A reconciliação das métricas
+publicadas com a tabela corrigida pertence a uma etapa de integração.
+
+![Captura do dashboard original](./screenshot-dashboard.png)
