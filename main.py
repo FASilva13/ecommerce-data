@@ -1,5 +1,7 @@
 import json
 import logging
+import traceback
+
 from contextlib import contextmanager
 from time import perf_counter
 from uuid import uuid4
@@ -33,13 +35,15 @@ def log_step(run_id, stage):
             "status": status,
         }
         if error_type:
-            event["error_type"] = error_type
+            event["error_type"] = error_type 
+            print(traceback.format_exc().capitalize())
         LOGGER.log(
             logging.ERROR if status == "failure" else logging.INFO, json.dumps(event)
         )
 
 
 def run():
+
     run_id = uuid4().hex
     with log_step(run_id, "configuration"):
         settings = Settings.from_env()
