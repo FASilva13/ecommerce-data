@@ -1,0 +1,43 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.venv-tools/
+venv/
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+build/
+dist/
+*.egg-info/
+
+# Editors
+.idea/
+.vscode/
+
+# dbt
+target/
+dbt_packages/
+logs/
+.user.yml
+profiles.yml
+
+# Local configuration and credentials
+.env
+.env.*
+!.env.example
+credentials/
+secrets/
+*service-account*.json
+*credentials*.json
+application_default_credentials.json
+*.pem
+*.key
+
+# Temporary files
+*.tmp
+*.swp
+*~
+.DS_Store
+Thumbs.db

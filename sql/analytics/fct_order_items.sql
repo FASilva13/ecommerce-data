@@ -1,37 +1,26 @@
-create or replace table `portfolio-data-platform.analytics.fct_order_items` as
-select
-  oi.id as order_item_id,
-  oi.order_id,
-  oi.user_id,
-  oi.product_id,
-
-  -- datas
-  date(oi.created_at) as order_date,
-  oi.created_at,
-  oi.shipped_at,
-  oi.delivered_at,
-
-  --status
-  o.status,
-
-  -- produto
-  p.name as product_name,
-  p.category,
-  p.brand,
-
-  -- cliente
-  u.first_name,
-  u.last_name,
-  u.gender,
-  u.country,
-
-  -- métricas
-  oi.sale_price,
-
-  -- derivadas
-  timestamp_diff(oi.delivered_at, oi.created_at, day) as delivery_days
-
-from `portfolio-data-platform.raw.orders` o
-left join `bigquery-public-data.thelook_ecommerce.order_items` oi on (o.order_id = oi.id)
-left join `bigquery-public-data.thelook_ecommerce.products` p on (oi.product_id = p.id)
-left join `bigquery-public-data.thelook_ecommerce.users` u on (oi.user_id = u.id)
+SELECT
+    oi.id AS order_item_id,
+    oi.order_id,
+    oi.user_id,
+    oi.product_id,
+    DATE(oi.created_at) AS order_date,
+    oi.created_at,
+    oi.shipped_at,
+    oi.delivered_at,
+    o.status AS order_status,
+    oi.status AS item_status,
+    -- Compatibility with the existing dashboard.
+    o.status AS status,
+    p.name AS product_name,
+    p.category,
+    p.brand,
+    u.first_name,
+    u.last_name,
+    u.gender,
+    u.country,
+    oi.sale_price,
+    TIMESTAMP_DIFF(oi.delivered_at, oi.created_at, DAY) AS delivery_days
+FROM `$order_items` AS oi
+INNER JOIN `$raw_orders` AS o ON oi.order_id = o.order_id
+LEFT JOIN `$products` AS p ON oi.product_id = p.id
+LEFT JOIN `$users` AS u ON oi.user_id = u.id
